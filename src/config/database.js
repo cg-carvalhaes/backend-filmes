@@ -1,11 +1,11 @@
 // Importar o MongoClient do pacote mongodb
 const { MongoClient } = require('mongodb');
 
-// Endereço de conexão com o MongoDB local
-const URI = 'mongodb://127.0.0.1:27017';
+// Endereço de conexão com o MongoDB
+const URI = process.env.MONGO_URI||'mongodb://127.0.0.1:27017';
 
 // Nome do banco de dados
-const NOME_BANCO = 'meuBancoDeDados';
+const NOME_BANCO = 'SenaiBackend'||'meuBancoDeDados';
 
 // Criar uma instância do MongoClient
 const cliente = new MongoClient(URI);
