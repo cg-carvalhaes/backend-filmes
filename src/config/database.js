@@ -2,10 +2,10 @@
 const { MongoClient } = require('mongodb');
 
 // Endereço de conexão com o MongoDB
-const URI = process.env.MONGO_URI||'mongodb://127.0.0.1:27017';
+const URI = process.env.MONGO_URI ||'mongodb://127.0.0.1:27017';
 
 // Nome do banco de dados
-const NOME_BANCO = 'SenaiBackend'||'meuBancoDeDados';
+const NOME_BANCO = 'SenaiBackend';
 
 // Criar uma instância do MongoClient
 const cliente = new MongoClient(URI);
