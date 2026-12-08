@@ -14,7 +14,7 @@ const filmesRoutes = require('./src/routes/filmesRoutes');
 const app = express();
 
 // Definir a porta do microserviço
-const PORT = 3004;
+const PORT = process.env.PORT || 3004;
 
 // Configurar os middlewares
 app.use(cors());
@@ -27,15 +27,12 @@ app.use('/api/v1', filmesRoutes);
 async function iniciarServidor() {
 
     try {
-
         // Conectar ao MongoDB
         await conectarBD();
 
-        // Iniciar o servidor somente após conectar ao banco
-        app.listen(PORT, () => {
-
-            console.log('Conectado ao MongoDB!');
-            console.log(`Servidor de Filmes rodando em http://localhost:${PORT}`);
+        // Iniciar o servidor
+        app.listen(PORT, '0.0.0.0', () => {
+            console.log(`Microserviço de Filmes rodando na porta ${PORT}`);
 
         });
 
