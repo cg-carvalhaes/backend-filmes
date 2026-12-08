@@ -1,8 +1,6 @@
 // Importar o acesso à coleção de filmes
-const { obterColecao } = require('../models/filmesModel');
-
-// Importar ObjectId para trabalhar com os identificadores do MongoDB
-const { ObjectId } = require('mongodb');
+const mongoose = require('mongoose');
+const Filme = require('../models/filmesModel');
 
 // Função para validar os dados do filme
 function validarFilme(dados) {
@@ -71,12 +69,11 @@ async function cadastrarFilme(req, res) {
             return res.status(400).json({ mensagem: erroValidacao });
         }
 
-        // Acessar a coleção de filmes
-        const filmes = await obterColecao();
-
+        const tituloLimpo = dados.titulo.trim();
+      
         // Verificar se já existe filme com mesmo título e ano
-        const filmeExistente = await filmes.findOne({
-            titulo: dados.titulo.trim(),
+        const filmeExistente = await Filme.findOne({
+            titulo: tituloLimpo,
             anoLancamento: dados.anoLancamento
         });
 
@@ -87,15 +84,18 @@ async function cadastrarFilme(req, res) {
         }
 
         // Inserir o novo filme
-        const resultado = await filmes.insertOne({
+        const novoFilme = await Filme.create({
             ...dados,
-            titulo: dados.titulo.trim()
+            titulo: tituloLimpo,
+            diretor: dados.diretor.trim(),
+            genero: dados.genero.trim(),
+            sinopse: dados.sinopse.trim()
         });
 
         // Retornar o filme cadastrado
         return res.status(201).json({
             mensagem: 'Filme cadastrado com sucesso!',
-            id: resultado.insertedId
+            id: novoFilme._id
         });
 
     } catch (erro) {
@@ -112,10 +112,8 @@ async function cadastrarFilme(req, res) {
 async function listarFilmes(req, res) {
 
     try {
-
-        const filmes = await obterColecao();
-
-        const resultado = await filmes.find({}).toArray();
+       
+        const resultado = await Filme.find({});
 
         return res.status(200).json(resultado);
 
@@ -137,17 +135,13 @@ async function buscarFilmePorId(req, res) {
         const { id } = req.params;
 
         // Verificar se o ID possui formato válido
-        if (!ObjectId.isValid(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 mensagem: 'ID do filme inválido.'
             });
         }
-
-        const filmes = await obterColecao();
-
-        const filme = await filmes.findOne({
-            _id: new ObjectId(id)
-        });
+       
+        const filme = await Filme.findById(id);
 
         if (!filme) {
             return res.status(404).json({
@@ -176,7 +170,7 @@ async function atualizarFilme(req, res) {
         const dados = req.body;
 
         // Verificar se o ID é válido
-        if (!ObjectId.isValid(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 mensagem: 'ID do filme inválido.'
             });
@@ -187,14 +181,10 @@ async function atualizarFilme(req, res) {
 
         if (erroValidacao) {
             return res.status(400).json({ mensagem: erroValidacao });
-        }
-
-        const filmes = await obterColecao();
+        }        
 
         // Verificar se o filme existe
-        const filmeAtual = await filmes.findOne({
-            _id: new ObjectId(id)
-        });
+        const filmeAtual = await Filme.findById(id);
 
         if (!filmeAtual) {
             return res.status(404).json({
@@ -202,10 +192,12 @@ async function atualizarFilme(req, res) {
             });
         }
 
+        const tituloLimpo = dados.titulo.trim();
+
         // Verificar duplicidade, desconsiderando o próprio filme
-        const filmeExistente = await filmes.findOne({
-            _id: { $ne: new ObjectId(id) },
-            titulo: dados.titulo.trim(),
+        const filmeExistente = await Filme.findOne({
+            _id: { $ne: id},
+            titulo: tituloLimpo,
             anoLancamento: dados.anoLancamento
         });
 
@@ -216,14 +208,18 @@ async function atualizarFilme(req, res) {
         }
 
         // Atualizar os dados do filme
-        await filmes.updateOne(
-            { _id: new ObjectId(id) },
+       await Filme.findByIdAndUpdate(
+            id,
             {
                 $set: {
                     ...dados,
-                    titulo: dados.titulo.trim()
+                    titulo: tituloLimpo,
+                    diretor: dados.diretor.trim(),
+                    genero: dados.genero.trim(),
+                    sinopse: dados.sinopse.trim()
                 }
-            }
+            },
+            { new: true, runValidators: true }
         );
 
         return res.status(200).json({
@@ -248,19 +244,15 @@ async function excluirFilme(req, res) {
         const { id } = req.params;
 
         // Verificar se o ID é válido
-        if (!ObjectId.isValid(id)) {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 mensagem: 'ID do filme inválido.'
             });
         }
 
-        const filmes = await obterColecao();
+        const resultado = await Filme.findByIdAndDelete(id);
 
-        const resultado = await filmes.deleteOne({
-            _id: new ObjectId(id)
-        });
-
-        if (resultado.deletedCount === 0) {
+        if (!resultado) {
             return res.status(404).json({
                 mensagem: 'Filme não encontrado.'
             });

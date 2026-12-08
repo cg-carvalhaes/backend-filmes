@@ -1,17 +1,48 @@
-// Importar a conexão com o banco de dados
-const { conectarBD } = require('../config/database');
+const mongoose = require('mongoose');
 
-// Função para acessar a coleção de filmes
-async function obterColecao() {
+const anoAtual = new Date().getFullYear();
 
-    // Obter a conexão com o banco de dados
-    const banco = await conectarBD();
+const filmeSchema = new mongoose.Schema(
+    {
+        titulo: {
+            type: String,
+            required: true,
+            trim: true
+        },
+        diretor: {
+            type: String,
+            required: true,
+            trim: true
+        },
+        anoLancamento: {
+            type: Number,
+            required: true,
+            min: 1895,
+            max: anoAtual + 2
+        },
+        genero: {
+            type: String,
+            required: true,
+            trim: true
+        },
+        duracaoMinutos: {
+            type: Number,
+            required: true,
+            min: 6
+        },
+        sinopse: {
+            type: String,
+            required: true,
+            trim: true
+        }
+    },
+    {
+        collection: 'filmes',
+        timestamps: true,
+        versionKey: false
+    }
+);
 
-    // Selecionar a coleção filmes
-    return banco.collection('filmes');
-}
+const Filme = mongoose.model('Filme', filmeSchema);
 
-// Exportar as funções do Model
-module.exports = {
-    obterColecao
-};
+module.exports = Filme;
