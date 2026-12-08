@@ -31,7 +31,7 @@ async function iniciarServidor() {
         await conectarBD();
 
         // Iniciar o servidor
-        app.listen(PORT, '0.0.0.0', () => {
+        app.listen(PORT, '::', () => {
             console.log(`Microserviço de Filmes rodando na porta ${PORT}`);
 
         });
